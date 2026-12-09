@@ -73,5 +73,5 @@ Detalle en [docs/arquitectura.md](docs/arquitectura.md).
 
 ## Estado actual
 
-- ✅ HMI, broker y contrato MQTT terminados y probados con el simulador del ESP32 y con mensajes del WMS.
-- ⏳ Pendiente (cronograma, semanas 10–12): pruebas con el ESP32 real y ciclo completo con el robot.
+-  HMI, broker y contrato MQTT terminados y probados con el simulador del ESP32 y con mensajes del WMS.
+-  Pendiente (cronograma, semanas 10–12): pruebas con el ESP32 real y ciclo completo con el robot.
