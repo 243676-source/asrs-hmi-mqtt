@@ -1,0 +1,900 @@
+[
+    {
+        "id": "tab_asrs",
+        "type": "tab",
+        "label": "ASRS HMI",
+        "disabled": false
+    },
+    {
+        "id": "tab_sim",
+        "type": "tab",
+        "label": "Simulador ESP32",
+        "disabled": false
+    },
+    {
+        "id": "2819dccfe9eac5b2",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "6b5752d04da8ade4",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "ba4f67d858f58c39",
+        "type": "ui-page",
+        "name": "Page 1",
+        "ui": "2819dccfe9eac5b2",
+        "path": "/page1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "6b5752d04da8ade4",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "24dc306d0ca586c1",
+        "type": "ui-group",
+        "name": "Group 1",
+        "page": "ba4f67d858f58c39",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "tab": ""
+    },
+    {
+        "id": "ae2c2e1385f1dc24",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "localhost",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "broker_local",
+        "type": "mqtt-broker",
+        "name": "localhost",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "broker_sim",
+        "type": "mqtt-broker",
+        "name": "localhost",
+        "broker": "localhost",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "in_inventario",
+        "type": "mqtt in",
+        "z": "tab_asrs",
+        "name": "",
+        "topic": "asrs/inventario",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 270,
+        "y": 180,
+        "wires": [
+            [
+                "ace26fe32616f8b9",
+                "0477264df526cdfb"
+            ]
+        ]
+    },
+    {
+        "id": "ui_mapa",
+        "type": "ui-template",
+        "z": "tab_asrs",
+        "group": "24dc306d0ca586c1",
+        "page": "",
+        "ui": "",
+        "name": "Mapa casilleros",
+        "order": 1,
+        "width": "6",
+        "height": "4",
+        "format": "<template>\n  <div translate=\"no\">\n    <div v-if=\"!msg.payload || !msg.payload.length\" style=\"padding:12px;opacity:.7\">\n      Esperando inventario del WMS…\n    </div>\n    <div v-else style=\"display:grid;grid-template-columns:repeat(5,1fr);gap:10px\">\n      <div v-for=\"c in msg.payload\" :key=\"c.n\" :style=\"estiloCasilla(c.estado)\">\n        <div style=\"font-size:1.2em;font-weight:700\">{{ c.n }}</div>\n        <div style=\"font-size:.75em;text-transform:uppercase;opacity:.9;margin-top:4px\">{{ c.estado }}</div>\n        <div v-if=\"c.hora\" style=\"font-size:.8em;margin-top:8px\">Entró: {{ c.hora }}</div>\n      </div>\n    </div>\n  </div>\n</template>\n<script>\nexport default {\n  methods: {\n    estiloCasilla(estado) {\n      const colores = { ocupado: '#e53935', libre: '#43a047' };\n      return { background: colores[estado] || '#757575', color: 'white', borderRadius: '8px',\n               padding: '10px', textAlign: 'center', minHeight: '100px' };\n    }\n  }\n}\n</script>",
+        "noerr": 0,
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 840,
+        "y": 200,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "f25c97014acf263a",
+        "type": "ui-dropdown",
+        "z": "tab_asrs",
+        "group": "24dc306d0ca586c1",
+        "name": "",
+        "label": "Casillero a extraer ",
+        "tooltip": "",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            {
+                "label": "1",
+                "value": "1",
+                "type": "str"
+            },
+            {
+                "label": "2",
+                "value": "2",
+                "type": "str"
+            },
+            {
+                "label": "3",
+                "value": "3",
+                "type": "str"
+            },
+            {
+                "label": "4",
+                "value": "4",
+                "type": "str"
+            },
+            {
+                "label": "5",
+                "value": "5",
+                "type": "str"
+            },
+            {
+                "label": "6",
+                "value": "6",
+                "type": "str"
+            },
+            {
+                "label": "7",
+                "value": "7",
+                "type": "str"
+            },
+            {
+                "label": "8",
+                "value": "8",
+                "type": "str"
+            },
+            {
+                "label": "9",
+                "value": "9",
+                "type": "str"
+            },
+            {
+                "label": "10",
+                "value": "10",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "topic",
+        "topicType": "msg",
+        "className": "",
+        "typeIsComboBox": true,
+        "msgTrigger": "onChange",
+        "x": 270,
+        "y": 440,
+        "wires": [
+            [
+                "af21b859f87e86a9"
+            ]
+        ]
+    },
+    {
+        "id": "1205a5facffb0da6",
+        "type": "ui-button",
+        "z": "tab_asrs",
+        "group": "24dc306d0ca586c1",
+        "name": "",
+        "label": "Extraer pieza",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "",
+        "payloadType": "str",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 930,
+        "y": 500,
+        "wires": [
+            [
+                "b32aece622f6a2b7"
+            ]
+        ]
+    },
+    {
+        "id": "af21b859f87e86a9",
+        "type": "function",
+        "z": "tab_asrs",
+        "name": "Guardar casillero",
+        "func": "flow.set('casillero', Number(msg.payload));\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 490,
+        "y": 440,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "b32aece622f6a2b7",
+        "type": "function",
+        "z": "tab_asrs",
+        "name": "Armar comando",
+        "func": "const aviso = t => [null, null, { payload: t }];\n\nconst estado = flow.get('estado') || 'DESCONOCIDO';\nif (estado !== 'IDLE') return aviso('Robot ocupado (' + estado + '). Espera a que termine.');\n\nconst casillero = Number(flow.get('casillero'));\nif (!casillero) return aviso('Primero selecciona el casillero a extraer.');\n\nconst inv = flow.get('inventario');\nif (inv && String(inv[casillero]).toLowerCase() === 'libre') {\n    return aviso('El casillero ' + casillero + ' está vacío, no hay pieza que extraer.');\n}\n\nflow.set('estado', 'ENVIADO'); \nmsg.topic = 'asrs/cmd';\nmsg.payload = { accion: 'extraer', casillero: casillero };\nreturn [msg, { enabled: false }, null];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1040,
+        "y": 720,
+        "wires": [
+            [
+                "3edbdda3069b4994",
+                "382a743484fe2f3d"
+            ],
+            [
+                "ee479f8d5339dcc7",
+                "1205a5facffb0da6"
+            ],
+            [
+                "b2cb42ecafcfb1d9"
+            ]
+        ]
+    },
+    {
+        "id": "3edbdda3069b4994",
+        "type": "mqtt out",
+        "z": "tab_asrs",
+        "name": "",
+        "topic": "asrs/cmd",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "ae2c2e1385f1dc24",
+        "x": 1520,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "382a743484fe2f3d",
+        "type": "debug",
+        "z": "tab_asrs",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1480,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "sim_in_estado",
+        "type": "mqtt in",
+        "z": "tab_asrs",
+        "name": "",
+        "topic": "asrs/estado",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "ae2c2e1385f1dc24",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 360,
+        "y": 560,
+        "wires": [
+            [
+                "48ae7554c59e3709"
+            ]
+        ]
+    },
+    {
+        "id": "ee479f8d5339dcc7",
+        "type": "ui-button",
+        "z": "tab_asrs",
+        "group": "24dc306d0ca586c1",
+        "name": "",
+        "label": "Ingresar pieza",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "     {\"accion\":\"ingresar\",\"casillero\":1}",
+        "payloadType": "json",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 940,
+        "y": 380,
+        "wires": [
+            [
+                "bf77827317003afb"
+            ]
+        ]
+    },
+    {
+        "id": "321844aaf0266dbf",
+        "type": "mqtt out",
+        "z": "tab_asrs",
+        "name": "",
+        "topic": "asrs/cmd",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "ae2c2e1385f1dc24",
+        "x": 1360,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "33325962030f6110",
+        "type": "ui-template",
+        "z": "tab_asrs",
+        "group": "24dc306d0ca586c1",
+        "page": "",
+        "ui": "",
+        "name": "Estado del robot",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n  <div :style=\"estilo\" translate=\"no\">\n    <div style=\"font-size:0.85em;opacity:.85\">Estado del robot</div>\n    <div style=\"font-size:1.6em;font-weight:700\">{{ msg.payload?.estado || 'SIN DATOS' }}</div>\n    <div v-if=\"msg.payload?.casillero\">Casillero: {{ msg.payload.casillero }}</div>\n    <div v-if=\"msg.payload?.hora\" style=\"font-size:0.8em;opacity:.85\">Actualizado: {{ msg.payload.hora }}</div>\n  </div>\n</template>\n<script>\nexport default {\n  computed: {\n    estilo() {\n      const colores = { IDLE:'#2e7d32', MOVIENDO:'#f9a825', ENVIADO:'#f9a825', ERROR:'#c62828' };\n      return { background: colores[this.msg?.payload?.estado] || '#616161',\n               color:'white', padding:'12px', borderRadius:'8px', textAlign:'center' };\n    }\n  }\n}\n</script>",
+        "noerr": 0,
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 820,
+        "y": 620,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "7441ec093ac09701",
+        "type": "ui-notification",
+        "z": "tab_asrs",
+        "ui": "2819dccfe9eac5b2",
+        "position": "center center",
+        "colorDefault": false,
+        "color": "#ff0000",
+        "displayTime": "0",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Close",
+        "allowConfirm": false,
+        "confirmText": "Confirm",
+        "raw": false,
+        "className": "",
+        "name": "Alerta ERROR",
+        "x": 800,
+        "y": 680,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "b2cb42ecafcfb1d9",
+        "type": "ui-notification",
+        "z": "tab_asrs",
+        "ui": "2819dccfe9eac5b2",
+        "position": "top right",
+        "colorDefault": false,
+        "color": "#ff7b00",
+        "displayTime": "4",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Close",
+        "allowConfirm": false,
+        "confirmText": "Confirm",
+        "raw": false,
+        "className": "",
+        "name": "Avisos",
+        "x": 1470,
+        "y": 700,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "48ae7554c59e3709",
+        "type": "function",
+        "z": "tab_asrs",
+        "name": "Procesar estado",
+        "func": "const p = (msg.payload && typeof msg.payload === 'object') ? msg.payload : {};\nconst estado = String(p.estado || 'DESCONOCIDO').toUpperCase();\nconst previo = flow.get('estado');\nflow.set('estado', estado);\n\nconst ctrlBotones = { enabled: (estado === 'IDLE') };\n\nconst vista = {\n    payload: {\n        estado: estado,\n        casillero: p.casillero ?? null,\n        hora: new Date().toLocaleTimeString('es-MX')\n    }\n};\n\nlet alerta = null;\nif (estado === 'ERROR' && previo !== 'ERROR') {\n    alerta = {\n        payload: 'ERROR del robot' +\n            (p.casillero ? ' en casillero ' + p.casillero : '') +\n            '. Revisar antes de continuar.'\n    };\n}\nreturn [ctrlBotones, vista, alerta];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 560,
+        "wires": [
+            [
+                "ee479f8d5339dcc7",
+                "1205a5facffb0da6"
+            ],
+            [
+                "33325962030f6110"
+            ],
+            [
+                "7441ec093ac09701"
+            ]
+        ]
+    },
+    {
+        "id": "ace26fe32616f8b9",
+        "type": "function",
+        "z": "tab_asrs",
+        "name": "Guardar inventario ",
+        "func": "const inv = (msg.payload && typeof msg.payload === 'object') ? msg.payload : null;\nif (!inv) { node.warn('Inventario con formato inválido'); return null; }\nflow.set('inventario', inv);\nnode.status({fill:'green', shape:'dot', text: Object.keys(inv).length + ' casilleros'});\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 550,
+        "y": 120,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "bf77827317003afb",
+        "type": "function",
+        "z": "tab_asrs",
+        "name": "Armar ingreso",
+        "func": "const HMI_ELIGE_CASILLERO = true;\n\nconst aviso = t => [null, null, { payload: t }];\n\nconst estado = flow.get('estado') || 'DESCONOCIDO';\nif (estado !== 'IDLE') return aviso('Robot ocupado (' + estado + '). Espera a que termine.');\n\nconst wms = flow.get('wms') || 'desconocido';\nif (wms !== 'online') return aviso('WMS desconectado: no se puede ingresar porque el inventario no se está actualizando.');\n\nlet orden;\nif (HMI_ELIGE_CASILLERO) {\n    const inv = flow.get('inventario');\n    if (!inv) return aviso('Aún no llega el inventario; no se sabe qué casillero está libre.');\n    const libres = Object.keys(inv)\n        .filter(k => String(inv[k]).toLowerCase() === 'libre')\n        .map(Number).filter(n => !isNaN(n))\n        .sort((a, b) => a - b);\n    if (libres.length === 0) return aviso('Estantería llena: no hay casilleros libres.');\n    orden = { accion: 'ingresar', casillero: libres[0] };\n} else {\n    orden = { accion: 'ingresar' };\n}\n\nflow.set('estado', 'ENVIADO');\nmsg.topic = 'asrs/cmd';\nmsg.payload = orden;\nreturn [msg, { enabled: false }, null];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1200,
+        "y": 420,
+        "wires": [
+            [
+                "321844aaf0266dbf",
+                "382a743484fe2f3d"
+            ],
+            [
+                "ee479f8d5339dcc7",
+                "1205a5facffb0da6"
+            ],
+            [
+                "b2cb42ecafcfb1d9"
+            ]
+        ]
+    },
+    {
+        "id": "69ebe90863a71172",
+        "type": "mqtt in",
+        "z": "tab_asrs",
+        "name": "asrs/inventario/detalle",
+        "topic": "asrs/inventario/detalle",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 300,
+        "y": 320,
+        "wires": [
+            [
+                "0477264df526cdfb"
+            ]
+        ]
+    },
+    {
+        "id": "0477264df526cdfb",
+        "type": "function",
+        "z": "tab_asrs",
+        "name": "Combinar inventario",
+        "func": "const p = (msg.payload && typeof msg.payload === 'object') ? msg.payload : null;\nif (!p) return null;\n\nlet inv, det;\nif (msg.topic === 'asrs/inventario/detalle') {\n    det = p;\n    flow.set('detalle', det);\n    inv = flow.get('inventario') || {};\n} else {\n    inv = p;\n    det = flow.get('detalle') || {};\n}\n\nconst casilleros = Object.keys(inv).map(Number).filter(n => !isNaN(n)).sort((a, b) => a - b);\n\nconst lista = casilleros.map(n => {\n    const estado = String(inv[n]).toLowerCase();\n    let hora = null;\n    const d = det[n];\n    if (estado === 'ocupado' && d && d.hora) {\n        const f = new Date(d.hora);\n        if (!isNaN(f)) {\n            hora = f.toLocaleString('es-MX', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });\n        }\n    }\n    return { n: n, estado: estado, hora: hora };\n});\n\nconst mapa = { payload: lista };\nconst opciones = { ui_update: { options: casilleros.map(n => ({ value: n, label: 'Casillero ' + n + ' (' + String(inv[n]).toLowerCase() + ')' })) } };\nreturn [mapa, opciones];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 280,
+        "wires": [
+            [
+                "ui_mapa"
+            ],
+            [
+                "1205a5facffb0da6"
+            ]
+        ]
+    },
+    {
+        "id": "3d3a6e0070455d6c",
+        "type": "mqtt in",
+        "z": "tab_asrs",
+        "name": "asrs/wms/status",
+        "topic": "asrs/wms/status",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 1080,
+        "y": 180,
+        "wires": [
+            [
+                "eef2527e2037d1f3",
+                "69ab03a37dbc23bc"
+            ]
+        ]
+    },
+    {
+        "id": "eef2527e2037d1f3",
+        "type": "ui-template",
+        "z": "tab_asrs",
+        "group": "24dc306d0ca586c1",
+        "page": "",
+        "ui": "",
+        "name": "Estado WMS",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n  <div translate=\"no\" :style=\"estilo\">\n    WMS: {{ texto }}\n  </div>\n</template>\n<script>\nexport default {\n  computed: {\n    online() { return this.msg?.payload?.wms === 'online'; },\n    texto() {\n      if (!this.msg?.payload) return 'sin datos';\n      return this.online ? 'conectado' : 'desconectado (el inventario puede no estar actualizado)';\n    },\n    estilo() {\n      return { background: this.online ? '#2e7d32' : '#ef6c00', color: 'white',\n               padding: '6px 12px', borderRadius: '16px', textAlign: 'center', fontSize: '0.9em' };\n    }\n  }\n}\n</script>",
+        "noerr": 0,
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1330,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "69ab03a37dbc23bc",
+        "type": "function",
+        "z": "tab_asrs",
+        "name": "Guardar estado WMS",
+        "func": "const wms = (msg.payload && msg.payload.wms) ? String(msg.payload.wms).toLowerCase() : 'desconocido';\nflow.set('wms', wms);\nnode.status({ fill: wms === 'online' ? 'green' : 'red', shape: 'dot', text: 'WMS ' + wms });\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1360,
+        "y": 240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5c4dbd7ca5c6c1be",
+        "type": "mqtt in",
+        "z": "tab_asrs",
+        "name": "asrs/wms (avisos)",
+        "topic": "asrs/wms",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 350,
+        "y": 780,
+        "wires": [
+            [
+                "337bed49c42a3e4e"
+            ]
+        ]
+    },
+    {
+        "id": "337bed49c42a3e4e",
+        "type": "function",
+        "z": "tab_asrs",
+        "name": "Aviso del WMS",
+        "func": "let p = msg.payload;\nif (typeof p === 'string') {           \n    try { p = JSON.parse(p); } catch (e) { node.warn('Aviso del WMS con formato inválido: ' + p); return null; }\n}\nif (!p || typeof p !== 'object') return null;\n\nif (p.ok === false) {\n    const texto = p.error ? String(p.error) : 'El WMS reportó un problema sin descripción.';\n    node.status({ fill: 'red', shape: 'dot', text: texto.substring(0, 40) });\n    return { payload: 'WMS: ' + texto };\n}\nreturn null;                           ",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 780,
+        "wires": [
+            [
+                "7441ec093ac09701"
+            ]
+        ]
+    },
+    {
+        "id": "sim_in_cmd",
+        "type": "mqtt in",
+        "z": "tab_sim",
+        "name": "",
+        "topic": "asrs/cmd",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "ae2c2e1385f1dc24",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 130,
+        "y": 100,
+        "wires": [
+            [
+                "sim_f_mov",
+                "sim_delay"
+            ]
+        ]
+    },
+    {
+        "id": "sim_f_mov",
+        "type": "function",
+        "z": "tab_sim",
+        "name": "Estado MOVIENDO",
+        "func": "let c = msg.payload;\nmsg.payload = { estado: \"MOVIENDO\", casillero: c.casillero };\nreturn msg;",
+        "outputs": 1,
+        "x": 370,
+        "y": 60,
+        "wires": [
+            [
+                "sim_out"
+            ]
+        ]
+    },
+    {
+        "id": "sim_delay",
+        "type": "delay",
+        "z": "tab_sim",
+        "name": "",
+        "pauseType": "delay",
+        "timeout": "3",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "outputs": 1,
+        "x": 300,
+        "y": 140,
+        "wires": [
+            [
+                "sim_f_idle"
+            ]
+        ]
+    },
+    {
+        "id": "sim_f_idle",
+        "type": "function",
+        "z": "tab_sim",
+        "name": "Estado IDLE",
+        "func": "let c = msg.payload;\nmsg.payload = { estado: \"IDLE\", casillero: c.casillero };\nreturn msg;",
+        "outputs": 1,
+        "x": 490,
+        "y": 140,
+        "wires": [
+            [
+                "sim_out"
+            ]
+        ]
+    },
+    {
+        "id": "sim_out",
+        "type": "mqtt out",
+        "z": "tab_sim",
+        "name": "",
+        "topic": "asrs/estado",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "ae2c2e1385f1dc24",
+        "x": 740,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "aeba34f9149cf6b7",
+        "type": "inject",
+        "z": "tab_sim",
+        "name": "IDLE al arrancar",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "{\"estado\":\"IDLE\"}",
+        "payloadType": "json",
+        "x": 460,
+        "y": 240,
+        "wires": [
+            [
+                "sim_out"
+            ]
+        ]
+    }
+]

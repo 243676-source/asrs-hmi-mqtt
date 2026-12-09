@@ -1,0 +1,13 @@
+# Credenciales de Node-RED: nunca se suben
+flows_cred.json
+*_cred.json
+.config.*.json
+
+# Dependencias y respaldos automáticos
+node_modules/
+.flows.json.backup
+*.backup
+
+# Sistema
+Thumbs.db
+desktop.ini
