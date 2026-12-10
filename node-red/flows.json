@@ -12,9 +12,17 @@
         "disabled": false
     },
     {
+        "id": "ed9609ac49ee799d",
+        "type": "tab",
+        "label": "Simulador WMS",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
         "id": "2819dccfe9eac5b2",
         "type": "ui-base",
-        "name": "My Dashboard",
+        "name": "HMI Célula FMS – ASRS",
         "path": "/dashboard",
         "appIcon": "",
         "includeClientData": true,
@@ -53,7 +61,7 @@
     {
         "id": "ba4f67d858f58c39",
         "type": "ui-page",
-        "name": "Page 1",
+        "name": "Operador ASRS",
         "ui": "2819dccfe9eac5b2",
         "path": "/page1",
         "icon": "home",
@@ -90,7 +98,7 @@
     {
         "id": "24dc306d0ca586c1",
         "type": "ui-group",
-        "name": "Group 1",
+        "name": "Estantería ASRS",
         "page": "ba4f67d858f58c39",
         "width": 6,
         "height": 1,
@@ -188,7 +196,7 @@
         "page": "",
         "ui": "",
         "name": "Mapa casilleros",
-        "order": 1,
+        "order": 3,
         "width": "6",
         "height": "4",
         "format": "<template>\n  <div translate=\"no\">\n    <div v-if=\"!msg.payload || !msg.payload.length\" style=\"padding:12px;opacity:.7\">\n      Esperando inventario del WMS…\n    </div>\n    <div v-else style=\"display:grid;grid-template-columns:repeat(5,1fr);gap:10px\">\n      <div v-for=\"c in msg.payload\" :key=\"c.n\" :style=\"estiloCasilla(c.estado)\">\n        <div style=\"font-size:1.2em;font-weight:700\">{{ c.n }}</div>\n        <div style=\"font-size:.75em;text-transform:uppercase;opacity:.9;margin-top:4px\">{{ c.estado }}</div>\n        <div v-if=\"c.hora\" style=\"font-size:.8em;margin-top:8px\">Entró: {{ c.hora }}</div>\n      </div>\n    </div>\n  </div>\n</template>\n<script>\nexport default {\n  methods: {\n    estiloCasilla(estado) {\n      const colores = { ocupado: '#e53935', libre: '#43a047' };\n      return { background: colores[estado] || '#757575', color: 'white', borderRadius: '8px',\n               padding: '10px', textAlign: 'center', minHeight: '100px' };\n    }\n  }\n}\n</script>",
@@ -212,7 +220,7 @@
         "name": "",
         "label": "Casillero a extraer ",
         "tooltip": "",
-        "order": 0,
+        "order": 5,
         "width": 0,
         "height": 0,
         "passthru": false,
@@ -292,7 +300,7 @@
         "group": "24dc306d0ca586c1",
         "name": "",
         "label": "Extraer pieza",
-        "order": 0,
+        "order": 6,
         "width": 0,
         "height": 0,
         "emulateClick": false,
@@ -359,7 +367,8 @@
         "wires": [
             [
                 "3edbdda3069b4994",
-                "382a743484fe2f3d"
+                "382a743484fe2f3d",
+                "b2cdcf2ba00f3a5f"
             ],
             [
                 "ee479f8d5339dcc7",
@@ -421,7 +430,8 @@
         "y": 560,
         "wires": [
             [
-                "48ae7554c59e3709"
+                "48ae7554c59e3709",
+                "b2cdcf2ba00f3a5f"
             ]
         ]
     },
@@ -432,7 +442,7 @@
         "group": "24dc306d0ca586c1",
         "name": "",
         "label": "Ingresar pieza",
-        "order": 1,
+        "order": 4,
         "width": 0,
         "height": 0,
         "emulateClick": false,
@@ -442,8 +452,8 @@
         "className": "",
         "icon": "",
         "iconPosition": "left",
-        "payload": "     {\"accion\":\"ingresar\",\"casillero\":1}",
-        "payloadType": "json",
+        "payload": "ingresar",
+        "payloadType": "str",
         "topic": "topic",
         "topicType": "msg",
         "buttonColor": "",
@@ -490,7 +500,7 @@
         "page": "",
         "ui": "",
         "name": "Estado del robot",
-        "order": 0,
+        "order": 1,
         "width": 0,
         "height": 0,
         "head": "",
@@ -501,8 +511,8 @@
         "resendOnRefresh": true,
         "templateScope": "local",
         "className": "",
-        "x": 820,
-        "y": 620,
+        "x": 1240,
+        "y": 640,
         "wires": [
             []
         ]
@@ -617,7 +627,8 @@
         "wires": [
             [
                 "321844aaf0266dbf",
-                "382a743484fe2f3d"
+                "382a743484fe2f3d",
+                "b2cdcf2ba00f3a5f"
             ],
             [
                 "ee479f8d5339dcc7",
@@ -700,7 +711,7 @@
         "page": "",
         "ui": "",
         "name": "Estado WMS",
-        "order": 0,
+        "order": 2,
         "width": 0,
         "height": 0,
         "head": "",
@@ -770,6 +781,29 @@
         "x": 580,
         "y": 780,
         "wires": [
+            [
+                "7441ec093ac09701"
+            ]
+        ]
+    },
+    {
+        "id": "b2cdcf2ba00f3a5f",
+        "type": "function",
+        "z": "tab_asrs",
+        "name": "Vigilante de respuesta",
+        "func": "const TIEMPO_LIMITE_MS = 5000;\n\nif (msg.topic === 'asrs/cmd') {\n    const anterior = context.get('reloj');\n    if (anterior) clearTimeout(anterior);\n\n    const reloj = setTimeout(() => {\n        context.set('reloj', null);\n        if (flow.get('estado') === 'ENVIADO') {\n            flow.set('estado', 'SIN RESPUESTA');   \n            node.status({ fill: 'red', shape: 'dot', text: 'sin respuesta del robot' });\n            node.send([\n                { payload: { estado: 'SIN RESPUESTA', hora: new Date().toLocaleTimeString('es-MX') } },\n                {\n                    payload: 'El robot no respondió a la orden en ' + (TIEMPO_LIMITE_MS / 1000) +\n                        ' s. Revisa que el ESP32 esté encendido y conectado a la red.'\n                }\n            ]);\n        }\n    }, TIEMPO_LIMITE_MS);\n\n    context.set('reloj', reloj);\n    node.status({ fill: 'yellow', shape: 'ring', text: 'esperando respuesta' });\n    return null;\n}\n\nconst reloj = context.get('reloj');\nif (reloj) { clearTimeout(reloj); context.set('reloj', null); }\nnode.status({});\nreturn null;",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "const reloj = context.get('reloj');\nif (reloj) clearTimeout(reloj);",
+        "libs": [],
+        "x": 860,
+        "y": 580,
+        "wires": [
+            [
+                "33325962030f6110"
+            ],
             [
                 "7441ec093ac09701"
             ]
@@ -894,6 +928,271 @@
         "wires": [
             [
                 "sim_out"
+            ]
+        ]
+    },
+    {
+        "id": "2e17552ff3e23429",
+        "type": "mqtt in",
+        "z": "ed9609ac49ee799d",
+        "name": "",
+        "topic": "asrs/inventario",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 330,
+        "y": 160,
+        "wires": [
+            [
+                "cb0780b1e87b75f9"
+            ]
+        ]
+    },
+    {
+        "id": "7f0a91629fbb765b",
+        "type": "mqtt in",
+        "z": "ed9609ac49ee799d",
+        "name": "asrs/inventario/detalle",
+        "topic": "asrs/inventario/detalle",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker_local",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 360,
+        "y": 300,
+        "wires": [
+            [
+                "cb0780b1e87b75f9"
+            ]
+        ]
+    },
+    {
+        "id": "0171d4cc10833578",
+        "type": "mqtt in",
+        "z": "ed9609ac49ee799d",
+        "name": "",
+        "topic": "asrs/estado",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "ae2c2e1385f1dc24",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 420,
+        "y": 540,
+        "wires": [
+            [
+                "cb0780b1e87b75f9"
+            ]
+        ]
+    },
+    {
+        "id": "29e7e14279b9065e",
+        "type": "mqtt in",
+        "z": "ed9609ac49ee799d",
+        "name": "",
+        "topic": "asrs/cmd",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "ae2c2e1385f1dc24",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 400,
+        "y": 420,
+        "wires": [
+            [
+                "cb0780b1e87b75f9"
+            ]
+        ]
+    },
+    {
+        "id": "cb0780b1e87b75f9",
+        "type": "function",
+        "z": "ed9609ac49ee799d",
+        "name": "WMS simulado",
+        "func": "const p = msg.payload;\nif (!p || typeof p !== 'object') return null;\n\nif (msg.topic === 'asrs/inventario')         { context.set('inv', p); node.status({ fill: 'green', shape: 'ring', text: Object.keys(p).length + ' casilleros' }); return null; }\nif (msg.topic === 'asrs/inventario/detalle') { context.set('det', p); return null; }\n\nconst aviso = t => [null, null, { payload: { ok: false, error: t } }];\n\nconst base = context.get('inv');\nconst conoceInventario = base && Object.keys(base).length > 0;\n\nif (msg.topic === 'asrs/cmd') {\n    if (!conoceInventario) {\n        node.status({ fill: 'red', shape: 'dot', text: 'sin inventario base' });\n        return aviso('WMS simulado sin inventario actual: esta orden no actualizará el mapa. Carga el inventario de prueba.');\n    }\n    const c = String(p.casillero);\n    if (p.accion === 'ingresar' && base[c] === 'ocupado') return aviso('La orden de ingresar va al casillero ' + c + ', que ya está ocupado.');\n    if (p.accion === 'extraer'  && base[c] === 'libre')   return aviso('La orden de extraer va al casillero ' + c + ', que está vacío.');\n    context.set('pendiente', { accion: p.accion, casillero: c, vioMoviendo: false });\n    return null;\n}\n\nif (msg.topic === 'asrs/estado') {\n    const pend = context.get('pendiente');\n    if (!pend || !conoceInventario) return null;\n    const estado = String(p.estado || '').toUpperCase();\n\n    if (estado === 'MOVIENDO') { pend.vioMoviendo = true; context.set('pendiente', pend); return null; }\n    if (estado === 'ERROR')    { context.set('pendiente', null); return null; }   // no se cambia el inventario\n\n    if (estado === 'IDLE' && pend.vioMoviendo) {\n        const inv = Object.assign({}, base);\n        const det = Object.assign({}, context.get('det') || {});\n        if (pend.accion === 'ingresar') {\n            const d = new Date(), z = n => String(n).padStart(2, '0');\n            const hora = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' +\n                         z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds());\n            inv[pend.casillero] = 'ocupado';\n            det[pend.casillero] = { estado: 'ocupado', hora: hora };\n        } else {\n            inv[pend.casillero] = 'libre';\n            det[pend.casillero] = { estado: 'libre' };\n        }\n        context.set('inv', inv);\n        context.set('det', det);\n        context.set('pendiente', null);\n        node.status({ fill: 'green', shape: 'dot', text: pend.accion + ' ' + pend.casillero + ' aplicado' });\n        return [{ payload: inv }, { payload: det }, null];\n    }\n}\nreturn null;",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 800,
+        "y": 300,
+        "wires": [
+            [
+                "44ced97898058f03"
+            ],
+            [
+                "1c6229da7f6656ed"
+            ],
+            [
+                "31f2f178fee80ea5"
+            ]
+        ]
+    },
+    {
+        "id": "44ced97898058f03",
+        "type": "mqtt out",
+        "z": "ed9609ac49ee799d",
+        "name": "",
+        "topic": "asrs/inventario",
+        "qos": "0",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "ae2c2e1385f1dc24",
+        "x": 1100,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "1c6229da7f6656ed",
+        "type": "mqtt out",
+        "z": "ed9609ac49ee799d",
+        "name": "",
+        "topic": "asrs/inventario/detalle",
+        "qos": "0",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "ae2c2e1385f1dc24",
+        "x": 1120,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "31f2f178fee80ea5",
+        "type": "mqtt out",
+        "z": "ed9609ac49ee799d",
+        "name": "",
+        "topic": "asrs/wms",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "ae2c2e1385f1dc24",
+        "x": 1080,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "6f32dd64fe710b0f",
+        "type": "mqtt out",
+        "z": "ed9609ac49ee799d",
+        "name": "",
+        "topic": "asrs/wms/status",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "ae2c2e1385f1dc24",
+        "x": 1100,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "f3d33ee445c42f69",
+        "type": "inject",
+        "z": "ed9609ac49ee799d",
+        "name": "WMS online al arrancar",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "",
+        "payload": "{\"wms\":\"online\"}",
+        "payloadType": "json",
+        "x": 810,
+        "y": 420,
+        "wires": [
+            [
+                "6f32dd64fe710b0f"
+            ]
+        ]
+    },
+    {
+        "id": "271b851933f544d5",
+        "type": "inject",
+        "z": "ed9609ac49ee799d",
+        "name": "Cargar inventario de prueba",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"1\":\"libre\",\"2\":\"ocupado\",\"3\":\"ocupado\",\"4\":\"ocupado\",\"5\":\"libre\",\"6\":\"libre\",\"7\":\"libre\",\"8\":\"libre\",\"9\":\"libre\",\"10\":\"libre\"}",
+        "payloadType": "json",
+        "x": 780,
+        "y": 200,
+        "wires": [
+            [
+                "44ced97898058f03"
+            ]
+        ]
+    },
+    {
+        "id": "00e5d57839c1aba4",
+        "type": "inject",
+        "z": "ed9609ac49ee799d",
+        "name": "Cargar detalle de prueba",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"2\":{\"estado\":\"ocupado\",\"hora\":\"2026-12-08T20:47:01\"},\"3\":{\"estado\":\"ocupado\",\"hora\":\"2026-12-08T21:05:00\"},\"4\":{\"estado\":\"ocupado\",\"hora\":\"2026-12-08T21:10:00\"}}",
+        "payloadType": "json",
+        "x": 810,
+        "y": 500,
+        "wires": [
+            [
+                "1c6229da7f6656ed"
             ]
         ]
     }

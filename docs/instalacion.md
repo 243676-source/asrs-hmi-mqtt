@@ -12,22 +12,30 @@
 ## 2. Broker Mosquitto
 
 1. Instalar Mosquitto (queda como servicio de Windows).
-2. Agregar al final de `mosquitto.conf` (en la carpeta de instalación) las líneas de
+2. Crear la carpeta donde Mosquitto guardará los mensajes retenidos:
+   ```powershell
+   New-Item -ItemType Directory -Force "C:\ProgramData\mosquitto"
+   ```
+3. Agregar al final de `mosquitto.conf` (en la carpeta de instalación, editándolo como administrador) las líneas de
    [`../mosquitto/mosquitto.conf`](../mosquitto/mosquitto.conf):
    ```
    listener 1883
    allow_anonymous true
+   persistence true
+   persistence_location C:/ProgramData/mosquitto/
+   autosave_interval 60
    ```
-3. Reiniciar el servicio (PowerShell como administrador):
+   La ruta de persistencia va con `/` y termina en `/`. Se usa `ProgramData` para evitar rutas con espacios.
+4. Reiniciar el servicio (PowerShell como administrador):
    ```powershell
    net stop mosquitto
    net start mosquitto
    ```
-4. Abrir el puerto en el firewall (PowerShell como administrador):
+5. Abrir el puerto en el firewall (PowerShell como administrador):
    ```powershell
    New-NetFirewallRule -DisplayName "Mosquitto MQTT 1883" -Direction Inbound -Protocol TCP -LocalPort 1883 -Action Allow
    ```
-5. Comprobar que escucha en todas las interfaces:
+6. Comprobar que escucha en todas las interfaces:
    ```powershell
    netstat -an | findstr 1883
    ```
@@ -80,7 +88,15 @@ Si se modifica un flujo, exportar de nuevo (☰ → Export → all flows) sobre 
 node scripts/extraer-codigo.js
 ```
 
-## 7. Pasar del simulador al ESP32 real
+## 7. Usar los simuladores
 
-En Node-RED, clic derecho en la pestaña **Simulador ESP32** → **Disable** → **Deploy**.
-Revisar antes las medidas de seguridad de [pruebas.md](pruebas.md#medidas-de-seguridad-para-las-pruebas-con-el-robot-real).
+- **Simulador ESP32:** responde solo a cada orden (`MOVIENDO` y, 3 s después, `IDLE`) y publica `IDLE` al arrancar.
+- **Simulador WMS:** actualiza el inventario cuando el robot termina y publica `{"wms":"online"}` al arrancar.
+  Después de cada Deploy que lo modifique, hacer clic en los inject **Cargar inventario de prueba** y
+  **Cargar detalle de prueba** (Node-RED borra la memoria del nodo al modificarlo).
+
+## 8. Pasar a los equipos reales
+
+- **WMS real:** clic derecho en la pestaña **Simulador WMS** → **Disable** → **Deploy**.
+- **ESP32 real:** clic derecho en la pestaña **Simulador ESP32** → **Disable** → **Deploy**.
+  Revisar antes las medidas de seguridad de [pruebas.md](pruebas.md#medidas-de-seguridad-para-las-pruebas-con-el-robot-real).

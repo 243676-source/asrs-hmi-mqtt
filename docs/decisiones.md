@@ -25,6 +25,11 @@
 | G | Los avisos del WMS se muestran como alerta roja que el operador debe cerrar | Indican que el inventario y la estantería no coinciden |
 | H | Todo lo del operador en una sola pestaña de Node-RED; el simulador en otra | La memoria `flow` es por pestaña, y el simulador se debe poder desactivar sin afectar la HMI |
 | I | `translate="no"` en las plantillas | El navegador traducía "IDLE" como "Ocioso" |
+| J | Tiempo límite de 5 s para que el robot conteste una orden (valor a confirmar con el firmware) | Sin él, si el ESP32 está apagado la pantalla se queda bloqueada sin explicación |
+| K | Tras "SIN RESPUESTA" los botones siguen bloqueados hasta que el robot reporte `IDLE` | No se sabe si el robot recibió la orden tarde; desbloquear permitiría una orden duplicada |
+| L | Persistencia activada en Mosquitto | Sin ella, los mensajes retenidos se pierden al reiniciar la computadora y la HMI arranca sin inventario |
+| M | Simulador del WMS en una pestaña propia, y que nunca publique sin conocer el inventario actual | Se desactiva solo cuando se conecte el WMS real; publicar con la memoria vacía borraría el inventario |
+| N | Usuario y contraseña en el broker: **no** se activan por ahora | La red es local y de laboratorio. Activarlos obliga a cambiar la configuración del WMS y del ESP32 al mismo tiempo; queda como recomendación para una instalación permanente |
 
 ## Pendientes
 

@@ -36,9 +36,12 @@ for (const n of flows) {
       `// Nodo function: "${nombre}"\n` +
       `// Pestaña: ${pestaña} · Salidas: ${n.outputs}\n` +
       `// Archivo generado desde node-red/flows.json (no editar aquí).\n\n`;
-    let cuerpo = n.func || '';
-    if (n.initialize && n.initialize.trim()) cuerpo = `// --- On Start ---\n${n.initialize}\n\n// --- On Message ---\n${cuerpo}`;
-    if (n.finalize && n.finalize.trim()) cuerpo += `\n\n// --- On Stop ---\n${n.finalize}`;
+    // On Start y On Stop son bloques separados en Node-RED; aquí van comentados
+    // para que el archivo siga siendo JavaScript válido.
+    const bloque = (titulo, codigo) => `// --- ${titulo} ---\n/*\n${codigo.trim()}\n*/\n`;
+    let cuerpo = (n.func || '').trim();
+    if (n.initialize && n.initialize.trim()) cuerpo = bloque('On Start', n.initialize) + `\n// --- On Message ---\n${cuerpo}`;
+    if (n.finalize && n.finalize.trim()) cuerpo += '\n\n' + bloque('On Stop', n.finalize);
     fs.writeFileSync(path.join(dirFunciones, `${slug(nombre)}.js`), cabecera + cuerpo.trim() + '\n');
     total++;
   }

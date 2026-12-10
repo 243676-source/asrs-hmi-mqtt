@@ -17,7 +17,11 @@ el broker MQTT (Mosquitto) y el contrato de mensajes con el WMS y con el ESP32 d
 - **Estado del WMS** (conectado / desconectado) y **avisos del WMS** cuando una orden no cuadra con el inventario.
 - **Bloqueos de seguridad (interlock)**: no se mandan órdenes si el robot no está en IDLE, si el WMS está
   desconectado (solo para ingresar) o por doble clic. El bloqueo está en la lógica, no solo en la pantalla.
-- **Simulador del ESP32** para probar todo sin el robot real.
+- **Tiempo límite de respuesta**: si el robot no contesta a una orden en 5 s, la pantalla lo indica
+  ("SIN RESPUESTA") y avisa qué revisar.
+- **Simuladores del ESP32 y del WMS** para probar el ciclo completo (orden → robot → inventario → mapa) sin el
+  robot ni la base de datos reales.
+- **Persistencia en el broker**: el inventario retenido sobrevive a un reinicio de la computadora.
 
 ## Arquitectura
 
@@ -43,6 +47,7 @@ Detalle en [docs/arquitectura.md](docs/arquitectura.md).
 | [`docs/decisiones.md`](docs/decisiones.md) | Decisiones de diseño y acuerdos con el equipo |
 | [`docs/pruebas.md`](docs/pruebas.md) | Plan de pruebas y resultados |
 | [`docs/instalacion.md`](docs/instalacion.md) | Cómo instalar y ejecutar todo desde cero |
+| [`docs/manual-operador.md`](docs/manual-operador.md) | Cómo usar la pantalla: colores, botones, mensajes y qué hacer en cada caso |
 | [`scripts/extraer-codigo.js`](scripts/extraer-codigo.js) | Regenera `src/` a partir de `flows.json` |
 
 ## Tecnologías
@@ -59,8 +64,8 @@ Detalle en [docs/arquitectura.md](docs/arquitectura.md).
 
 1. Instalar y arrancar Mosquitto y Node-RED (ver [docs/instalacion.md](docs/instalacion.md)).
 2. En Node-RED: ☰ → **Import** → seleccionar `node-red/flows.json` → **Deploy**.
-3. Abrir el dashboard en `http://localhost:1880/dashboard/page1`.
-4. Publicar un inventario de prueba en `asrs/inventario` (ver [docs/contrato-mqtt.md](docs/contrato-mqtt.md)).
+3. En la pestaña **Simulador WMS**, clic en los inject *Cargar inventario de prueba* y *Cargar detalle de prueba*.
+4. Abrir el dashboard en `http://localhost:1880/dashboard/page1` y presionar **Ingresar pieza**.
 
 ## Equipo del proyecto
 
@@ -73,5 +78,6 @@ Detalle en [docs/arquitectura.md](docs/arquitectura.md).
 
 ## Estado actual
 
--  HMI, broker y contrato MQTT terminados y probados con el simulador del ESP32 y con mensajes del WMS.
--  Pendiente (cronograma, semanas 10–12): pruebas con el ESP32 real y ciclo completo con el robot.
+- HMI, broker y contrato MQTT terminados.
+- Ciclo completo probado con los simuladores del ESP32 y del WMS ([docs/pruebas.md](docs/pruebas.md)).
+- Pendiente (cronograma, semanas 10–12): pruebas con el WMS real, el ESP32 real y el robot.
